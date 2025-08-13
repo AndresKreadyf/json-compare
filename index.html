@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Comparar respuestas API</title>
+<style>
+    :root {
+        --bg-primary: #040614;
+        --bg-secondary: #141624;
+        --bg-tertiary: #1e2132;
+        --text-primary: #ffffff;
+        --text-secondary: #a0a6b8;
+        --accent-primary: #4f8ccb;
+        --accent-secondary: #345684;
+        --border-color: #3a4152;
+        --color-missing: #ff6b6b;
+        --color-extra: #4ecdc4;
+        --color-warning: #ffa726;
+        --color-success: #66bb6a;
+        --font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+        --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        --border-radius: 6px;
+        --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        --transition: all 0.2s ease;
+    }
+
+    * {
+        box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent-primary) var(--bg-primary);
+    }
+
+    html {
+        font-size: 16px;
+    }
+
+    body {
+        font-family: var(--font-main);
+        color: var(--text-primary);
+        margin: 0;
+        padding: 1.5rem;
+        background: var(--bg-primary);
+        line-height: 1.6;
+    }
+
+    header {
+        margin-bottom: 2rem;
+    }
+
+    h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .subtitle {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    .input-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .input-group label {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    textarea {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        width: 100%;
+        min-height: 200px;
+        max-height: 25rem;
+        padding: 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.9rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        resize: vertical;
+        transition: var(--transition);
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 2px rgba(79, 140, 203, 0.2);
+    }
+
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: flex-end;
+        margin-bottom: 2rem;
+    }
+
+    .ignore-group {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .ignore-group label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    input[type="text"] {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        font-size: 0.9rem;
+        transition: var(--transition);
+    }
+
+    input[type="text"]:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 2px rgba(79, 140, 203, 0.2);
+    }
+
+    .button-group {
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-end;
+    }
+
+    button {
+        background: var(--accent-secondary);
+        border: none;
+        color: var(--text-primary);
+        padding: 0.75rem 1.5rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+        white-space: nowrap;
+    }
+
+    button:hover {
+        background: var(--accent-primary);
+        transform: translateY(-1px);
+        box-shadow: var(--box-shadow);
+    }
+
+    button:active {
+        transform: translateY(0);
+    }
+
+    .structures-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .structure-panel {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+    }
+
+    .structure-panel h3 {
+        margin: 0;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        font-size: 1rem;
+        font-weight: 500;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .tree {
+        background: var(--bg-secondary);
+        padding: 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        line-height: 1.4;
+        overflow: auto;
+        max-height: 400px;
+        margin: 0;
+        color: var(--text-primary);
+    }
+
+    .tree-highlight-missing {
+        background-color: rgba(255, 107, 107, 0.15);
+        color: var(--color-missing);
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-weight: 500;
+    }
+
+    .tree-highlight-extra {
+        background-color: rgba(78, 205, 196, 0.15);
+        color: var(--color-extra);
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-weight: 500;
+    }
+
+    .tree-highlight-type-change {
+        background-color: rgba(255, 167, 38, 0.15);
+        color: var(--color-warning);
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-weight: 500;
+    }
+
+    .results-section h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0 0 1rem 0;
+        color: var(--text-primary);
+    }
+
+    .result {
+        white-space: pre-wrap;
+        background: var(--bg-secondary);
+        padding: 1.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        font-family: var(--font-mono);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        min-height: 100px;
+    }
+
+    .missing { color: var(--color-missing); }
+    .extra { color: var(--color-extra); }
+    .warning { color: var(--color-warning); }
+    .success { color: var(--color-success); }
+
+    @media (max-width: 768px) {
+        body {
+            padding: 1rem;
+        }
+        
+        .input-section,
+        .structures-section {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .controls {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .ignore-group {
+            min-width: auto;
+        }
+        
+        .button-group {
+            justify-content: stretch;
+        }
+        
+        button {
+            flex: 1;
+        }
+    }
+</style>
+</head>
+<body>
+    <header>
+        <h1>Comparar respuestas API</h1>
+        <p class="subtitle">Herramienta para comparar estructuras JSON entre diferentes versiones de API</p>
+    </header>
+
+    <main>
+        <section class="input-section">
+            <div class="input-group">
+                <label for="oldJson">Respuesta actual</label>
+                <textarea id="oldJson" placeholder='{"ejemplo": "JSON actual..."}'></textarea>
+            </div>
+            <div class="input-group">
+                <label for="newJson">Respuesta nueva</label>
+                <textarea id="newJson" placeholder='{"ejemplo": "JSON nueva versión..."}'></textarea>
+            </div>
+        </section>
+
+        <section class="controls">
+            <div class="ignore-group">
+                <label for="ignoreFields">Campos a ignorar en la comparación (separados por comas)</label>
+                <input type="text" id="ignoreFields" placeholder="timestamp,version,uuid">
+            </div>
+            <div class="button-group">
+                <button onclick="compare(false)">Comparar estructura</button>
+                <button onclick="compare(true)">Comparar valores</button>
+            </div>
+        </section>
+
+        <section class="structures-section">
+            <article class="structure-panel">
+                <h3>Estructura Actual</h3>
+                <pre class="tree" id="oldTree"></pre>
+            </article>
+            <article class="structure-panel">
+                <h3>Estructura Nueva</h3>
+                <pre class="tree" id="newTree"></pre>
+            </article>
+        </section>
+
+        <section class="results-section">
+            <h2>Resultado de la comparación</h2>
+            <div class="result" id="output">Ingresa los JSON y presiona comparar para ver los resultados...</div>
+        </section>
+    </main>
+
+<script>
+function getIgnoredFields() {
+    const ignoreText = document.getElementById("ignoreFields").value;
+    return ignoreText.split(',').map(field => field.trim()).filter(field => field);
+}
+
+function shouldIgnoreField(fieldPath, ignoredFields) {
+    return ignoredFields.some(ignored => {
+        if (ignored.includes('.')) {
+            return fieldPath === ignored;
+        }
+        return fieldPath.endsWith(ignored) || fieldPath.endsWith(`.${ignored}`);
+    });
+}
+
+function removeIgnoredFields(obj, ignoredFields, path = "") {
+    if (Array.isArray(obj)) {
+        return obj.map((item, index) => 
+            removeIgnoredFields(item, ignoredFields, `${path}[${index}]`)
+        );
+    } else if (obj && typeof obj === "object") {
+        const result = {};
+        for (const key in obj) {
+            const currentPath = path ? `${path}.${key}` : key;
+            if (!shouldIgnoreField(currentPath, ignoredFields)) {
+                result[key] = removeIgnoredFields(obj[key], ignoredFields, currentPath);
+            }
+        }
+        return result;
+    }
+    return obj;
+}
+
+function simplifyStructure(data, ignoredFields = []) {
+    const cleanData = removeIgnoredFields(data, ignoredFields);
+    
+    function simplify(obj) {
+        if (Array.isArray(obj)) {
+            if (obj.length === 0) return [];
+            return [simplify(obj[0])];
+        } else if (obj && typeof obj === "object") {
+            const result = {};
+            for (const key in obj) {
+                result[key] = simplify(obj[key]);
+            }
+            return result;
+        } else {
+            return typeof obj;
+        }
+    }
+    
+    return simplify(cleanData);
+}
+
+function compareStructures(base, target, path = "", deepCompare = false, ignoredFields = []) {
+    let missing = [];
+    let extra = [];
+    let differentValues = [];
+    let typeChanges = [];
+
+    function processComparison(baseObj, targetObj, currentPath) {
+        if (baseObj === null && targetObj === null) return;
+        
+        if (baseObj === null || targetObj === null) {
+            if (baseObj === null && targetObj !== null) {
+                extra.push(`${currentPath} (null → ${typeof targetObj})`);
+            } else if (baseObj !== null && targetObj === null) {
+                missing.push(`${currentPath} (${typeof baseObj} → null)`);
+            }
+            return;
+        }
+
+        if (Array.isArray(baseObj) && Array.isArray(targetObj)) {
+            if (baseObj.length === 0 && targetObj.length === 0) return;
+            if (baseObj.length > 0 && targetObj.length > 0) {
+                processComparison(baseObj[0], targetObj[0], `${currentPath}[0]`);
+            } else if (baseObj.length === 0 && targetObj.length > 0) {
+                extra.push(`${currentPath}[array_content]`);
+            } else if (baseObj.length > 0 && targetObj.length === 0) {
+                missing.push(`${currentPath}[array_content]`);
+            }
+            return;
+        }
+
+        if (Array.isArray(baseObj) !== Array.isArray(targetObj)) {
+            const baseType = Array.isArray(baseObj) ? 'array' : typeof baseObj;
+            const targetType = Array.isArray(targetObj) ? 'array' : typeof targetObj;
+            typeChanges.push(`${currentPath} (${baseType} → ${targetType})`);
+            return;
+        }
+
+        if (typeof baseObj !== typeof targetObj) {
+            typeChanges.push(`${currentPath} (${typeof baseObj} → ${typeof targetObj})`);
+            return;
+        }
+
+        if (typeof baseObj === "object" && typeof targetObj === "object") {
+            for (const key in baseObj) {
+                const fieldPath = currentPath ? `${currentPath}.${key}` : key;
+                if (shouldIgnoreField(fieldPath, ignoredFields)) continue;
+                
+                if (!(key in targetObj)) {
+                    missing.push(fieldPath);
+                } else {
+                    processComparison(baseObj[key], targetObj[key], fieldPath);
+                }
+            }
+
+            for (const key in targetObj) {
+                const fieldPath = currentPath ? `${currentPath}.${key}` : key;
+                if (shouldIgnoreField(fieldPath, ignoredFields)) continue;
+                
+                if (!(key in baseObj)) {
+                    extra.push(fieldPath);
+                }
+            }
+        } else if (deepCompare && baseObj !== targetObj) {
+            differentValues.push(`${currentPath} (${JSON.stringify(baseObj)} → ${JSON.stringify(targetObj)})`);
+        }
+    }
+
+    processComparison(base, target, path);
+    return { missing, extra, differentValues, typeChanges };
+}
+
+function formatResults(results, deepCompare) {
+    const { missing, extra, differentValues, typeChanges } = results;
+    let result = "";
+
+    if (missing.length) {
+        result += "❌ Propiedades faltantes en la nueva versión:\n";
+        result += missing.map(m => `  • ${m}`).join("\n") + "\n\n";
+    }
+    
+    if (extra.length) {
+        result += "➕ Propiedades nuevas agregadas:\n";
+        result += extra.map(e => `  • ${e}`).join("\n") + "\n\n";
+    }
+    
+    if (typeChanges.length) {
+        result += "🔄 Cambios de tipo:\n";
+        result += typeChanges.map(t => `  • ${t}`).join("\n") + "\n\n";
+    }
+    
+    if (deepCompare && differentValues.length) {
+        result += "⚠️ Valores diferentes:\n";
+        result += differentValues.map(v => `  • ${v}`).join("\n") + "\n\n";
+    }
+    
+    if (!missing.length && !extra.length && !typeChanges.length && (!deepCompare || !differentValues.length)) {
+        result = "✅ No se detectaron diferencias estructurales.";
+    }
+
+    return result;
+}
+
+function highlightDifferencesInTree(treeElement, differences, isOldTree = false) {
+    let content = treeElement.textContent;
+    const lines = content.split('\n');
+    const highlightedLines = [];
+
+    for (let i = 0; i < lines.length; i++) {
+        let line = lines[i];
+        let highlighted = false;
+
+        differences.missing.forEach(path => {
+            const fieldName = path.split('.').pop();
+            if (line.includes(`"${fieldName}"`) && !highlighted) {
+                if (isOldTree) {
+                    line = line.replace(`"${fieldName}"`, `<span class="tree-highlight-missing">"${fieldName}"</span>`);
+                    highlighted = true;
+                }
+            }
+        });
+
+        differences.extra.forEach(path => {
+            const fieldName = path.split('.').pop();
+            if (line.includes(`"${fieldName}"`) && !highlighted) {
+                if (!isOldTree) {
+                    line = line.replace(`"${fieldName}"`, `<span class="tree-highlight-extra">"${fieldName}"</span>`);
+                    highlighted = true;
+                }
+            }
+        });
+
+        differences.typeChanges.forEach(change => {
+            const path = change.split(' (')[0];
+            const fieldName = path.split('.').pop();
+            if (line.includes(`"${fieldName}"`) && !highlighted) {
+                line = line.replace(`"${fieldName}"`, `<span class="tree-highlight-type-change">"${fieldName}"</span>`);
+                highlighted = true;
+            }
+        });
+
+        highlightedLines.push(line);
+    }
+
+    treeElement.innerHTML = highlightedLines.join('\n');
+}
+
+function compare(deepCompare) {
+    const oldText = document.getElementById("oldJson").value.trim();
+    const newText = document.getElementById("newJson").value.trim();
+    const output = document.getElementById("output");
+    const oldTree = document.getElementById("oldTree");
+    const newTree = document.getElementById("newTree");
+
+    if (!oldText || !newText) {
+        output.innerHTML = '<span class="warning">⚠️ Por favor ingresa ambos JSON para comparar</span>';
+        return;
+    }
+
+    try {
+        const oldJson = JSON.parse(oldText);
+        const newJson = JSON.parse(newText);
+        const ignoredFields = getIgnoredFields();
+
+        const oldStruct = simplifyStructure(oldJson, ignoredFields);
+        const newStruct = simplifyStructure(newJson, ignoredFields);
+
+        oldTree.textContent = JSON.stringify(oldStruct, null, 2);
+        newTree.textContent = JSON.stringify(newStruct, null, 2);
+
+        const cleanOldJson = removeIgnoredFields(oldJson, ignoredFields);
+        const cleanNewJson = removeIgnoredFields(newJson, ignoredFields);
+
+        const results = compareStructures(
+            deepCompare ? cleanOldJson : oldStruct,
+            deepCompare ? cleanNewJson : newStruct,
+            "",
+            deepCompare,
+            ignoredFields
+        );
+
+        highlightDifferencesInTree(oldTree, results, true);
+        highlightDifferencesInTree(newTree, results, false);
+
+        const formattedResult = formatResults(results, deepCompare);
+        
+        output.innerHTML = formattedResult
+            .replace(/❌.*(?:\n|$)/gm, m => `<span class="missing">${m}</span>`)
+            .replace(/➕.*(?:\n|$)/gm, m => `<span class="extra">${m}</span>`)
+            .replace(/🔄.*(?:\n|$)/gm, m => `<span class="warning">${m}</span>`)
+            .replace(/⚠️.*(?:\n|$)/gm, m => `<span class="warning">${m}</span>`)
+            .replace(/✅.*(?:\n|$)/gm, m => `<span class="success">${m}</span>`);
+
+    } catch (err) {
+        output.innerHTML = `<span class="missing">❌ Error: JSON inválido - ${err.message}</span>`;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const textareas = document.querySelectorAll('textarea');
+    textareas.forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.max(200, this.scrollHeight) + 'px';
+        });
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            compare(false);
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'Enter') {
+            compare(true);
+        }
+    });
+});
+</script>
+
+</body>
+</html>
